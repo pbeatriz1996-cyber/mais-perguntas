@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jogo Legal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    /* ===== Body ===== */
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Poppins', sans-serif;
+      color: #fff;
+      text-align: center;
+      background: linear-gradient(135deg, #B7CAFF, #EDC8F9, #FFBFEC);
+      background-size: 300% 300%;
+      animation: gradientAnim 15s ease infinite;
+      margin: 0;
+    }
+
+    @keyframes gradientAnim {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* ===== Botão ===== */
+    .btn {
+      background: #ff6a00;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-bottom: 20px;
+    }
+
+    .btn:hover {
+      background: #ff9a3c;
+      transform: scale(1.1);
+    }
+
+    /* ===== Container principal ===== */
+    .container.flex-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      width: 90%;
+      max-width: 500px;
+    }
+
+    /* ===== Resultado dos cards ===== */
+    #resultado {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      width: 100%;
+    }
+
+    /* ===== Card ===== */
+    .card-custom {
+      background: linear-gradient(135deg, #7b2ff7, #c471f5);
+      border-radius: 15px;
+      padding: 25px 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      width: 100%;
+    }
+
+    .card-custom:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+    }
+
+    .pergunta {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 15px;
+      text-shadow: 2px 2px 8px rgba(0,0,0,0.4);
+    }
+
+    .alternativas {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .alternativa {
+      background: rgba(255,255,255,0.2);
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .alternativa:hover {
+      transform: scale(1.05);
+      background: rgba(255,255,255,0.3);
+    }
+
+    @media (max-width: 768px) {
+      .card-custom {
+        padding: 20px 15px;
+      }
+      .pergunta {
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container flex-column text-center">
+    <button class="btn" onclick="sortearPalavra()">Gerar Pergunta</button>
+    <div id="resultado"></div>
+  </div>
+<script>
+  // Dados diretamente no HTML
+
+  const palavras = 
+
+[
+  {
+    "id": 1,
+    "pergunta": "Qual o lugar ideal para férias?",
+    "alternativas": [
+      "Praia",
+      "Montanha",
+      "Cidade histórica"
+    ],
+    "categoria": "engraçada"
+  },
+  {
+    "id": 2,
+    "pergunta": "Qual a música perfeita para dançar juntos?",
+    "alternativas": [
+      "Romântica",
+      "Animada",
+      "Clássica"
+    ],
+    "categoria": "romântica"
+  },
+  {
+    "id": 3,
+    "pergunta": "Qual a série ideal para maratona?",
+    "alternativas": [
+      "Comédia",
+      "Drama",
+      "Ação"
+    ],
+    "categoria": "picante"
+  },
+  {
+    "id": 4,
+    "pergunta": "Qual sobremesa escolheriam juntos?",
+    "alternativas": [
+      "Chocolate",
+      "Sorvete",
+      "Frutas"
+    ],
+    "categoria": "engraçada"
+  },
+  {
+    "id": 5,
+    "pergunta": "Qual o esporte mais divertido para praticar a dois?",
+    "alternativas": [
+      "Ciclismo",
+      "Tênis",
+      "Natação"
+    ],
+    "categoria": "romântica"
+  },
+  {
+    "id": 6,
+    "pergunta": "Qual filme descreve o casal?",
+    "alternativas": [
+      "Comédia romântica",
+      "Aventura",
+      "Drama"
+    ],
+    "categoria": "picante"
+  },
+  {
+    "id": 7,
+    "pergunta": "Qual prato é o favorito do casal?",
+    "alternativas": [
+      "Massa",
+      "Churrasco",
+      "Sushi"
+    ],
+    "categoria": "engraçada"
+  },
+  {
+    "id": 8,
+    "pergunta": "Qual atividade relaxa mais?",
+    "alternativas": [
+      "Meditação",
+      "Banho de piscina",
+      "Ler livro"
+    ],
+    "categoria": "romântica"
+  },
+  {
+    "id": 9,
+    "pergunta": "Qual tipo de sorvete escolheriam?",
+    "alternativas": [
+      "Chocolate",
+      "Morango",
+      "Baunilha"
+    ],
+    "categoria": "picante"
+  },
+  {
+    "id": 10,
+    "pergunta": "Qual a cor ideal para pintar a sala?",
+    "alternativas": [
+      "Azul",
+      "Branco",
+      "Cinza"
+    ],
+    "categoria": "engraçada"
+  },
+  {
+    "id": 11,
+    "pergunta": "Qual o lugar ideal para férias?",
+    "alternativas": [
+      "Praia",
+      "Montanha",
+      "Cidade histórica"
+    ],
+    "categoria": "romântica"
+  },
+  {
+    "id": 12,
+    "pergunta": "Qual a música perfeita para dançar juntos?",
+    "alternativas": [
+      "Romântica",
+      "Animada",
+      "Clássica"
+    ],
+    "categoria": "picante"
+  },
+  {
+    "id": 13,
+    "pergunta": "Qual a série ideal para maratona?",
+    "alternativas": [
+      "Comédia",
+      "Drama",
+      "Ação"
+    ],
+    "categoria": "engraçada"
+  },
+  {
+    "id": 14,
+    "pergunta": "Qual sobremesa escolheriam juntos?",
+    "alternativas": [
+      "Chocolate",
+      "Sorvete",
+      "Frutas"
+    ],
+    "categoria": "romântica"
+  },
+  {
+    "id": 15,
+    "pergunta": "Qual o esporte mais divertido para praticar a dois?",
+    "alternativas": [
+      "Ciclismo",
+      "Tênis",
+      "Natação"
+    ],
+    "categoria": "picante"
+  },
+  {
+    "id": 16,
+    "pergunta": "Qual filme descreve o casal?",
+    "alternativas": [
+      "Comédia romântica",
+      "Aventura",
+      "Drama"
+    ],
+    "categoria": "engraçada"
+  },
+  {
+    "id": 17,
+    "pergunta": "Qual prato é o favorito do casal?",
+    "alternativas": [
+      "Massa",
+      "Churrasco",
+      "Sushi"
+    ],
+    "categoria": "romântica"
+  },
+  {
+    "id": 18,
+    "pergunta": "Qual atividade relaxa mais?",
+    "alternativas": [
+      "Meditação",
+      "Banho de piscina",
+      "Ler livro"
+    ],
+    "categoria": "picante"
+  },
+  {
+    "id": 19,
+    "pergunta": "Qual tipo de sorvete escolheriam?",
+    "alternativas": [
+      "Chocolate",
+      "Morango",
+      "Baunilha"
+    ],
+    "categoria": "engraçada"
+  },
+  {
+    "id": 20,
+    "pergunta": "Qual a cor ideal para pintar a sala?",
+    "alternativas": [
+      "Azul",
+      "Branco",
+      "Cinza"
+    ],
+    "categoria": "romântica"
+  },
+  {
+    "id": 21,
+    "pergunta": "Qual o lugar ideal para férias?",
+    "alternativas": [
+      "Praia",
+      "Montanha",
+      "Cidade histórica"
+    ],
+    "categoria": "picante"
+  },
+  {
+    "id": 22,
+    "pergunta": "Qual a música perfeita para dançar juntos?",
+    "alternativas": [
+      "Romântica",
+      "Animada",
+      "Clássica"
+    ],
+    "categoria": "engraçada"
+  },
+  {
+    "id": 23,
+    "pergunta": "Qual a série ideal para maratona?",
+    "alternativas": [
+      "Comédia",
+      "Drama",
+      "Ação"
+    ],
+    "categoria": "romântica"
+  },
+  {
+    "id": 24,
+    "pergunta": "Qual sobremesa escolheriam juntos?",
+    "alternativas": [
+      "Chocolate",
+      "Sorvete",
+      "Frutas"
+    ],
+    "categoria": "picante"
+  },
+  {
+    "id": 25,
+    "pergunta": "Qual o esporte mais divertido para praticar a dois?",
+    "alternativas": [
+      "Ciclismo",
+      "Tênis",
+      "Natação"
+    ],
+    "categoria": "engraçada"
+  },
+  {
+    "id": 26,
+    "pergunta": "Qual filme descreve o casal?",
+    "alternativas": [
+      "Comédia romântica",
+      "Aventura",
+      "Drama"
+    ],
+    "categoria": "romântica"
+  },
+  {
+    "id": 27,
+    "pergunta": "Qual prato é o favorito do casal?",
+    "alternativas": [
+      "Massa",
+      "Churrasco",
+      "Sushi"
+    ],
+    "categoria": "picante"
+  },
+  {
+    "id": 28,
+    "pergunta": "Qual atividade relaxa mais?",
+    "alternativas": [
+      "Meditação",
+      "Banho de piscina",
+      "Ler livro"
+    ],
+    "categoria": "engraçada"
+  },
+  {
+    "id": 29,
+    "pergunta": "Qual tipo de sorvete escolheriam?",
+    "alternativas": [
+      "Chocolate",
+      "Morango",
+      "Baunilha"
+    ],
+    "categoria": "romântica"
+  },
+  {
+    "id": 30,
+    "pergunta": "Qual a cor ideal para pintar a sala?",
+    "alternativas": [
+      "Azul",
+      "Branco",
+      "Cinza"
+    ],
+    "categoria": "picante"
+  },
+  {
+    "id": 31,
+    "pergunta": "Qual o lugar ideal para férias?",
+    "alternativas": [
+      "Praia",
+      "Montanha",
+      "Cidade histórica"
+    ],
+    "categoria": "engraçada"
+  },
+  {
+    "id": 32,
+    "pergunta": "Qual a música perfeita para dançar juntos?",
+    "alternativas": [
+      "Romântica",
+      "Animada",
+      "Clássica"
+    ],
+    "categoria": "romântica"
+  },
+  {
+    "id": 33,
+    "pergunta": "Qual a série ideal para maratona?",
+    "alternativas": [
+      "Comédia",
+      "Drama",
+      "Ação"
+    ],
+    "categoria": "picante"
+  },
+  {
+    "id": 34,
+    "pergunta": "Qual sobremesa escolheriam juntos?",
+    "alternativas": [
+      "Chocolate",
+      "Sorvete",
+      "Frutas"
+    ],
+    "categoria": "engraçada"
+  },
+  {
+    "id": 35,
+    "pergunta": "Qual o esporte mais divertido para praticar a dois?",
+    "alternativas": [
+      "Ciclismo",
+      "Tênis",
+      "Natação"
+    ],
+    "categoria": "romântica"
+  },
+  {
+    "id": 36,
+    "pergunta": "Qual filme descreve o casal?",
+    "alternativas": [
+      "Comédia romântica",
+      "Aventura",
+      "Drama"
+    ],
+    "categoria": "picante"
+  },
+  {
+    "id": 37,
+    "pergunta": "Qual prato é o favorito do casal?",
+    "alternativas": [
+      "Massa",
+      "Churrasco",
+      "Sushi"
+    ],
+    "categoria": "engraçada"
+  },
+  {
+    "id": 38,
+    "pergunta": "Qual atividade relaxa mais?",
+    "alternativas": [
+      "Meditação",
+      "Banho de piscina",
+      "Ler livro"
+    ],
+    "categoria": "romântica"
+  },
+  {
+    "id": 39,
+    "pergunta": "Qual tipo de sorvete escolheriam?",
+    "alternativas": [
+      "Chocolate",
+      "Morango",
+      "Baunilha"
+    ],
+    "categoria": "picante"
+  },
+  {
+    "id": 40,
+    "pergunta": "Qual a cor ideal para pintar a sala?",
+    "alternativas": [
+      "Azul",
+      "Branco",
+      "Cinza"
+    ],
+    "categoria": "engraçada"
+  },
+  {
+    "id": 41,
+    "pergunta": "Qual o lugar ideal para férias?",
+    "alternativas": [
+      "Praia",
+      "Montanha",
+      "Cidade histórica"
+    ],
+    "categoria": "romântica"
+  },
+  {
+    "id": 42,
+    "pergunta": "Qual a música perfeita para dançar juntos?",
+    "alternativas": [
+      "Romântica",
+      "Animada",
+      "Clássica"
+    ],
+    "categoria": "picante"
+  },
+  {
+    "id": 43,
+    "pergunta": "Qual a série ideal para maratona?",
+    "alternativas": [
+      "Comédia",
+      "Drama",
+      "Ação"
+    ],
+    "categoria": "engraçada"
+  },
+  {
+    "id": 44,
+    "pergunta": "Qual sobremesa escolheriam juntos?",
+    "alternativas": [
+      "Chocolate",
+      "Sorvete",
+      "Frutas"
+    ],
+    "categoria": "romântica"
+  },
+  {
+    "id": 45,
+    "pergunta": "Qual o esporte mais divertido para praticar a dois?",
+    "alternativas": [
+      "Ciclismo",
+      "Tênis",
+      "Natação"
+    ],
+    "categoria": "picante"
+  },
+  {
+    "id": 46,
+    "pergunta": "Qual filme descreve o casal?",
+    "alternativas": [
+      "Comédia romântica",
+      "Aventura",
+      "Drama"
+    ],
+    "categoria": "engraçada"
+  },
+  {
+    "id": 47,
+    "pergunta": "Qual prato é o favorito do casal?",
+    "alternativas": [
+      "Massa",
+      "Churrasco",
+      "Sushi"
+    ],
+    "categoria": "romântica"
+  },
+  {
+    "id": 48,
+    "pergunta": "Qual atividade relaxa mais?",
+    "alternativas": [
+      "Meditação",
+      "Banho de piscina",
+      "Ler livro"
+    ],
+    "categoria": "picante"
+  },
+  {
+    "id": 49,
+    "pergunta": "Qual tipo de sorvete escolheriam?",
+    "alternativas": [
+      "Chocolate",
+      "Morango",
+      "Baunilha"
+    ],
+    "categoria": "engraçada"
+  },
+  {
+    "id": 50,
+    "pergunta": "Qual a cor ideal para pintar a sala?",
+    "alternativas": [
+      "Azul",
+      "Branco",
+      "Cinza"
+    ],
+    "categoria": "romântica"
+  },
+  {
+    "id": 51,
+    "pergunta": "Qual o lugar ideal para férias?",
+    "alternativas": [
+      "Praia",
+      "Montanha",
+      "Cidade histórica"
+    ],
+    "categoria": "picante"
+  },
+  {
+    "id": 52,
+    "pergunta": "Qual a música perfeita para dançar juntos?",
+    "alternativas": [
+      "Romântica",
+      "Animada",
+      "Clássica"
+    ],
+    "categoria": "engraçada"
+  },
+  {
+    "id": 53,
+    "pergunta": "Qual a série ideal para maratona?",
+    "alternativas": [
+      "Comédia",
+      "Drama",
+      "Ação"
+    ],
+    "categoria": "romântica"
+  },
+  {
+    "id": 54,
+    "pergunta": "Qual sobremesa escolheriam juntos?",
+    "alternativas": [
+      "Chocolate",
+      "Sorvete",
+      "Frutas"
+    ],
+    "categoria": "picante"
+  },
+  {
+    "id": 55,
+    "pergunta": "Qual o esporte mais divertido para praticar a dois?",
+    "alternativas": [
+      "Ciclismo",
+      "Tênis",
+      "Natação"
+    ],
+    "categoria": "engraçada"
+  },
+  {
+    "id": 56,
+    "pergunta": "Qual filme descreve o casal?",
+    "alternativas": [
+      "Comédia romântica",
+      "Aventura",
+      "Drama"
+    ],
+    "categoria": "romântica"
+  },
+  {
+    "id": 57,
+    "pergunta": "Qual prato é o favorito do casal?",
+    "alternativas": [
+      "Massa",
+      "Churrasco",
+      "Sushi"
+    ],
+    "categoria": "picante"
+  },
+  {
+    "id": 58,
+    "pergunta": "Qual atividade relaxa mais?",
+    "alternativas": [
+      "Meditação",
+      "Banho de piscina",
+      "Ler livro"
+    ],
+    "categoria": "engraçada"
+  },
+  {
+    "id": 59,
+    "pergunta": "Qual tipo de sorvete escolheriam?",
+    "alternativas": [
+      "Chocolate",
+      "Morango",
+      "Baunilha"
+    ],
+    "categoria": "romântica"
+  },
+  {
+    "id": 60,
+    "pergunta": "Qual a cor ideal para pintar a sala?",
+    "alternativas": [
+      "Azul",
+      "Branco",
+      "Cinza"
+    ],
+    "categoria": "picante"
+  },
+  {
+    "id": 61,
+    "pergunta": "Qual o lugar ideal para férias?",
+    "alternativas": [
+      "Praia",
+      "Montanha",
+      "Cidade histórica"
+    ],
+    "categoria": "engraçada"
+  },
+  {
+    "id": 62,
+    "pergunta": "Qual a música perfeita para dançar juntos?",
+    "alternativas": [
+      "Romântica",
+      "Animada",
+      "Clássica"
+    ],
+    "categoria": "romântica"
+  },
+  {
+    "id": 63,
+    "pergunta": "Qual a série ideal para maratona?",
+    "alternativas": [
+      "Comédia",
+      "Drama",
+      "Ação"
+    ],
+    "categoria": "picante"
+  },
+  {
+    "id": 64,
+    "pergunta": "Qual sobremesa escolheriam juntos?",
+    "alternativas": [
+      "Chocolate",
+      "Sorvete",
+      "Frutas"
+    ],
+    "categoria": "engraçada"
+  },
+  {
+    "id": 65,
+    "pergunta": "Qual o esporte mais divertido para praticar a dois?",
+    "alternativas": [
+      "Ciclismo",
+      "Tênis",
+      "Natação"
+    ],
+    "categoria": "romântica"
+  },
+  {
+    "id": 66,
+    "pergunta": "Qual filme descreve o casal?",
+    "alternativas": [
+      "Comédia romântica",
+      "Aventura",
+      "Drama"
+    ],
+    "categoria": "picante"
+  },
+  {
+    "id": 67,
+    "pergunta": "Qual prato é o favorito do casal?",
+    "alternativas": [
+      "Massa",
+      "Churrasco",
+      "Sushi"
+    ],
+    "categoria": "engraçada"
+  },
+  {
+    "id": 68,
+    "pergunta": "Qual atividade relaxa mais?",
+    "alternativas": [
+      "Meditação",
+      "Banho de piscina",
+      "Ler livro"
+    ],
+    "categoria": "romântica"
+  },
+  {
+    "id": 69,
+    "pergunta": "Qual tipo de sorvete escolheriam?",
+    "alternativas": [
+      "Chocolate",
+      "Morango",
+      "Baunilha"
+    ],
+    "categoria": "picante"
+  },
+  {
+    "id": 70,
+    "pergunta": "Qual a cor ideal para pintar a sala?",
+    "alternativas": [
+      "Azul",
+      "Branco",
+      "Cinza"
+    ],
+    "categoria": "engraçada"
+  },
+  {
+    "id": 71,
+    "pergunta": "Qual o lugar ideal para férias?",
+    "alternativas": [
+      "Praia",
+      "Montanha",
+      "Cidade histórica"
+    ],
+    "categoria": "romântica"
+  },
+  {
+    "id": 72,
+    "pergunta": "Qual a música perfeita para dançar juntos?",
+    "alternativas": [
+      "Romântica",
+      "Animada",
+      "Clássica"
+    ],
+    "categoria": "picante"
+  },
+  {
+    "id": 73,
+    "pergunta": "Qual a série ideal para maratona?",
+    "alternativas": [
+      "Comédia",
+      "Drama",
+      "Ação"
+    ],
+    "categoria": "engraçada"
+  },
+  {
+    "id": 74,
+    "pergunta": "Qual sobremesa escolheriam juntos?",
+    "alternativas": [
+      "Chocolate",
+      "Sorvete",
+      "Frutas"
+    ],
+    "categoria": "romântica"
+  },
+  {
+    "id": 75,
+    "pergunta": "Qual o esporte mais divertido para praticar a dois?",
+    "alternativas": [
+      "Ciclismo",
+      "Tênis",
+      "Natação"
+    ],
+    "categoria": "picante"
+  },
+  {
+    "id": 76,
+    "pergunta": "Qual filme descreve o casal?",
+    "alternativas": [
+      "Comédia romântica",
+      "Aventura",
+      "Drama"
+    ],
+    "categoria": "engraçada"
+  },
+  {
+    "id": 77,
+    "pergunta": "Qual prato é o favorito do casal?",
+    "alternativas": [
+      "Massa",
+      "Churrasco",
+      "Sushi"
+    ],
+    "categoria": "romântica"
+  },
+  {
+    "id": 78,
+    "pergunta": "Qual atividade relaxa mais?",
+    "alternativas": [
+      "Meditação",
+      "Banho de piscina",
+      "Ler livro"
+    ],
+    "categoria": "picante"
+  },
+  {
+    "id": 79,
+    "pergunta": "Qual tipo de sorvete escolheriam?",
+    "alternativas": [
+      "Chocolate",
+      "Morango",
+      "Baunilha"
+    ],
+    "categoria": "engraçada"
+  },
+  {
+    "id": 80,
+    "pergunta": "Qual a cor ideal para pintar a sala?",
+    "alternativas": [
+      "Azul",
+      "Branco",
+      "Cinza"
+    ],
+    "categoria": "romântica"
+  },
+  {
+    "id": 81,
+    "pergunta": "Qual o lugar ideal para férias?",
+    "alternativas": [
+      "Praia",
+      "Montanha",
+      "Cidade histórica"
+    ],
+    "categoria": "picante"
+  },
+  {
+    "id": 82,
+    "pergunta": "Qual a música perfeita para dançar juntos?",
+    "alternativas": [
+      "Romântica",
+      "Animada",
+      "Clássica"
+    ],
+    "categoria": "engraçada"
+  },
+  {
+    "id": 83,
+    "pergunta": "Qual a série ideal para maratona?",
+    "alternativas": [
+      "Comédia",
+      "Drama",
+      "Ação"
+    ],
+    "categoria": "romântica"
+  },
+  {
+    "id": 84,
+    "pergunta": "Qual sobremesa escolheriam juntos?",
+    "alternativas": [
+      "Chocolate",
+      "Sorvete",
+      "Frutas"
+    ],
+    "categoria": "picante"
+  },
+  {
+    "id": 85,
+    "pergunta": "Qual o esporte mais divertido para praticar a dois?",
+    "alternativas": [
+      "Ciclismo",
+      "Tênis",
+      "Natação"
+    ],
+    "categoria": "engraçada"
+  },
+  {
+    "id": 86,
+    "pergunta": "Qual filme descreve o casal?",
+    "alternativas": [
+      "Comédia romântica",
+      "Aventura",
+      "Drama"
+    ],
+    "categoria": "romântica"
+  },
+  {
+    "id": 87,
+    "pergunta": "Qual prato é o favorito do casal?",
+    "alternativas": [
+      "Massa",
+      "Churrasco",
+      "Sushi"
+    ],
+    "categoria": "picante"
+  },
+  {
+    "id": 88,
+    "pergunta": "Qual atividade relaxa mais?",
+    "alternativas": [
+      "Meditação",
+      "Banho de piscina",
+      "Ler livro"
+    ],
+    "categoria": "engraçada"
+  },
+  {
+    "id": 89,
+    "pergunta": "Qual tipo de sorvete escolheriam?",
+    "alternativas": [
+      "Chocolate",
+      "Morango",
+      "Baunilha"
+    ],
+    "categoria": "romântica"
+  },
+  {
+    "id": 90,
+    "pergunta": "Qual a cor ideal para pintar a sala?",
+    "alternativas": [
+      "Azul",
+      "Branco",
+      "Cinza"
+    ],
+    "categoria": "picante"
+  },
+  {
+    "id": 91,
+    "pergunta": "Qual o lugar ideal para férias?",
+    "alternativas": [
+      "Praia",
+      "Montanha",
+      "Cidade histórica"
+    ],
+    "categoria": "engraçada"
+  },
+  {
+    "id": 92,
+    "pergunta": "Qual a música perfeita para dançar juntos?",
+    "alternativas": [
+      "Romântica",
+      "Animada",
+      "Clássica"
+    ],
+    "categoria": "romântica"
+  },
+  {
+    "id": 93,
+    "pergunta": "Qual a série ideal para maratona?",
+    "alternativas": [
+      "Comédia",
+      "Drama",
+      "Ação"
+    ],
+    "categoria": "picante"
+  },
+  {
+    "id": 94,
+    "pergunta": "Qual sobremesa escolheriam juntos?",
+    "alternativas": [
+      "Chocolate",
+      "Sorvete",
+      "Frutas"
+    ],
+    "categoria": "engraçada"
+  },
+  {
+    "id": 95,
+    "pergunta": "Qual o esporte mais divertido para praticar a dois?",
+    "alternativas": [
+      "Ciclismo",
+      "Tênis",
+      "Natação"
+    ],
+    "categoria": "romântica"
+  },
+  {
+    "id": 96,
+    "pergunta": "Qual filme descreve o casal?",
+    "alternativas": [
+      "Comédia romântica",
+      "Aventura",
+      "Drama"
+    ],
+    "categoria": "picante"
+  },
+  {
+    "id": 97,
+    "pergunta": "Qual prato é o favorito do casal?",
+    "alternativas": [
+      "Massa",
+      "Churrasco",
+      "Sushi"
+    ],
+    "categoria": "engraçada"
+  },
+  {
+    "id": 98,
+    "pergunta": "Qual atividade relaxa mais?",
+    "alternativas": [
+      "Meditação",
+      "Banho de piscina",
+      "Ler livro"
+    ],
+    "categoria": "romântica"
+  },
+  {
+    "id": 99,
+    "pergunta": "Qual tipo de sorvete escolheriam?",
+    "alternativas": [
+      "Chocolate",
+      "Morango",
+      "Baunilha"
+    ],
+    "categoria": "picante"
+  },
+  {
+    "id": 100,
+    "pergunta": "Qual a cor ideal para pintar a sala?",
+    "alternativas": [
+      "Azul",
+      "Branco",
+      "Cinza"
+    ],
+    "categoria": "engraçada"
+  }
+
+];
+
+function sortearPalavra() {
+    const indice = Math.floor(Math.random() * palavras.length);
+    const item = palavras[indice];
+
+    const div = document.getElementById("resultado");
+    div.innerHTML = `
+      <div class="card-custom">
+        <div class="pergunta">${item.pergunta}</div>
+        <div class="alternativas">
+          ${item.alternativas.map(a => `<div class="alternativa">${a}</div>`).join('')}
+        </div>
+      </div>
+    `;
+  }
+</script>
+
+</body>
+</html>
